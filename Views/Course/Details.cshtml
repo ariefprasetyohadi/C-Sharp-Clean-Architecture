@@ -1,0 +1,54 @@
+@model WebAppStudentV2.Domain.Entities.Course
+
+@{
+    ViewData["Title"] = "Detail Course";
+}
+
+<h2>Detail Course</h2>
+
+<div class="mb-3">
+    <h4>Nama Course</h4>
+    <p class="fs-5 fw-bold">@Model.CourseName</p>
+</div>
+
+<hr />
+
+<h4>Daftar Siswa</h4>
+
+@if (Model.StudentCourses != null && Model.StudentCourses.Any())
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th style="width:5%">No</th>
+                <th>Nama</th>
+                <th>Email</th>
+                <th>Usia</th>
+            </tr>
+        </thead>
+        <tbody>
+@{
+    int no = 1;
+}
+@foreach (var sc in Model.StudentCourses)
+{
+            <tr>
+                <td>@no</td>
+                <td>@sc.Student.Name</td>
+                <td>@sc.Student.Email</td>
+                <td>@sc.Student.Age</td>
+            </tr>
+    no++;
+}
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">Belum ada siswa yang mengambil course ini.</p>
+}
+
+<a asp-action="Index" class="btn btn-secondary mt-3">
+    ⬅ Kembali ke Daftar Course
+</a>
+        

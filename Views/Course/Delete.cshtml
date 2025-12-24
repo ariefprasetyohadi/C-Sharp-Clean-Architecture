@@ -1,0 +1,23 @@
+@model WebAppStudentV2.Domain.Entities.Course
+
+@{
+    ViewData["Title"] = "Hapus Course";
+}
+
+<h2>Hapus Course</h2>
+
+<div class="alert alert-danger">
+    Yakin mau menghapus course ini?
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Nama Course</dt>
+    <dd class="col-sm-9">@Model.CourseName</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">Hapus</button>
+    <a asp-action="Index" class="btn btn-secondary">Batal</a>
+</form>

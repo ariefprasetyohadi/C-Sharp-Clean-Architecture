@@ -1,0 +1,45 @@
+@model WebAppStudentV2.ViewModels.StudentCourseVM
+
+@{
+    ViewData["Title"] = "Detail Siswa";
+}
+
+<h2>Detail Siswa</h2>
+
+<div>
+    <h4>Data Siswa</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Nama</dt>
+        <dd class="col-sm-10">@Model.Name</dd>
+
+        <dt class="col-sm-2">Email</dt>
+        <dd class="col-sm-10">@Model.Email</dd>
+
+        <dt class="col-sm-2">Usia</dt>
+        <dd class="col-sm-10">@Model.Age</dd>
+    </dl>
+</div>
+
+<hr />
+
+<h4>Daftar Course yang Diambil</h4>
+
+@if (Model.CourseNames != null && Model.CourseNames.Any())
+{
+    <ul>
+        @foreach (var course in Model.CourseNames)
+        {
+            <li>@course</li>
+        }
+    </ul>
+}
+else
+{
+    <p class="text-muted">Belum ambil course</p>
+}
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Kembali</a>
+</div>

@@ -1,0 +1,50 @@
+@model WebAppStudentV2.ViewModels.StudentCourseVM
+@{
+    ViewData["Title"] = "Edit Siswa";
+}
+
+<h2>Edit Siswa</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Age" class="form-label"></label>
+        <input asp-for="Age" class="form-control" />
+        <span asp-validation-for="Age" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+    <label class="form-label">Course</label>
+
+    <select asp-for="SelectedCourseIds"
+            asp-items="@(new MultiSelectList(
+                ViewBag.AllCourses,
+                "Id",
+                "CourseName",
+                Model.SelectedCourseIds))"
+                class="form-control"
+            multiple>
+    </select>
+    </div>
+
+
+    <button type="submit" class="btn btn-success">Simpan</button>
+    <a asp-action="Index" class="btn btn-secondary">Batal</a>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
