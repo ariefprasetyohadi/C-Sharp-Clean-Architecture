@@ -1,23 +1,23 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using WebAppStudentV2.Application.Common.Interfaces;
 using WebAppStudentV2.Domain.Entities;
 using WebAppStudentV2.ViewModels;
+using WebAppStudentV2.Infrastructure.Persistence.Context;
 
-namespace WebAppStudentV2.Web.Controllers
+namespace WebAppStudentV2.Controllers
 {
     public class StudentController : Controller
     {
-        private readonly IApplicationDbContext _context;
+        private readonly ApplicationDbContext _context;
 
-        public StudentController(IApplicationDbContext context)
+        public StudentController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        // =======================
-        // INDEX
-        // =======================
+        // =========================
+        // INDEX - LIST STUDENT + COURSE
+        // =========================
         public async Task<IActionResult> Index()
         {
             var students = await _context.Students
@@ -38,9 +38,9 @@ namespace WebAppStudentV2.Web.Controllers
             return View(students);
         }
 
-        // =======================
+        // =========================
         // DETAILS
-        // =======================
+        // =========================
         public async Task<IActionResult> Details(int id)
         {
             var student = await _context.Students
@@ -65,40 +65,42 @@ namespace WebAppStudentV2.Web.Controllers
             return View(student);
         }
 
-        // =======================
+        // =========================
         // CREATE (GET)
-        // =======================
-        public IActionResult Create()
+        // =========================
+        public async Task<IActionResult> Create()
         {
-            ViewBag.AllCourses = _context.Courses.ToList();
+            ViewBag.AllCourses = await _context.Courses.ToListAsync();
             return View(new StudentCourseVM());
         }
 
-        // =======================
+        // =========================
         // CREATE (POST)
-        // =======================
+        // =========================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(StudentCourseVM model)
+        public async Task<IActionResult> Create(StudentCourseVM vm)
         {
             if (!ModelState.IsValid)
             {
-                ViewBag.AllCourses = _context.Courses.ToList();
-                return View(model);
+                ViewBag.AllCourses = await _context.Courses.ToListAsync();
+                return View(vm);
             }
 
             var student = new Student
             {
-                Name = model.Name,
-                Email = model.Email,
-                Age = model.Age,
-                StudentCourses = model.SelectedCourseIds
-                    .Select(id => new StudentCourse
-                    {
-                        CourseId = id
-                    })
-                    .ToList()
+                Name = vm.Name,
+                Email = vm.Email,
+                Age = vm.Age
             };
+
+            foreach (var courseId in vm.SelectedCourseIds)
+            {
+                student.StudentCourses.Add(new StudentCourse
+                {
+                    CourseId = courseId
+                });
+            }
 
             _context.Students.Add(student);
             await _context.SaveChangesAsync();
@@ -106,9 +108,9 @@ namespace WebAppStudentV2.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // =======================
+        // =========================
         // EDIT (GET)
-        // =======================
+        // =========================
         public async Task<IActionResult> Edit(int id)
         {
             var student = await _context.Students
@@ -129,24 +131,24 @@ namespace WebAppStudentV2.Web.Controllers
                     .ToList()
             };
 
-            ViewBag.AllCourses = _context.Courses.ToList();
+            ViewBag.AllCourses = await _context.Courses.ToListAsync();
             return View(vm);
         }
 
-        // =======================
-        // EDIT (POST)
-        // =======================
+        // =========================
+        // EDIT (POST) 🔥 PIVOT UPDATE
+        // =========================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, StudentCourseVM model)
+        public async Task<IActionResult> Edit(int id, StudentCourseVM vm)
         {
-            if (id != model.Id)
-                return BadRequest();
+            if (id != vm.Id)
+                return NotFound();
 
             if (!ModelState.IsValid)
             {
-                ViewBag.AllCourses = _context.Courses.ToList();
-                return View(model);
+                ViewBag.AllCourses = await _context.Courses.ToListAsync();
+                return View(vm);
             }
 
             var student = await _context.Students
@@ -156,40 +158,44 @@ namespace WebAppStudentV2.Web.Controllers
             if (student == null)
                 return NotFound();
 
-            student.Name = model.Name;
-            student.Email = model.Email;
-            student.Age = model.Age;
+            student.Name = vm.Name;
+            student.Email = vm.Email;
+            student.Age = vm.Age;
 
-            // reset relasi
+            // 🔥 CLEAR OLD RELATION
             student.StudentCourses.Clear();
-            student.StudentCourses = model.SelectedCourseIds
-                .Select(cid => new StudentCourse
+
+            // 🔥 INSERT NEW RELATION
+            foreach (var courseId in vm.SelectedCourseIds)
+            {
+                student.StudentCourses.Add(new StudentCourse
                 {
-                    StudentId = id,
-                    CourseId = cid
-                })
-                .ToList();
+                    StudentId = student.Id,
+                    CourseId = courseId
+                });
+            }
 
             await _context.SaveChangesAsync();
-
             return RedirectToAction(nameof(Index));
         }
 
-        // =======================
+        // =========================
         // DELETE (GET)
-        // =======================
+        // =========================
         public async Task<IActionResult> Delete(int id)
         {
-            var student = await _context.Students.FindAsync(id);
+            var student = await _context.Students
+                .FirstOrDefaultAsync(s => s.Id == id);
+
             if (student == null)
                 return NotFound();
 
             return View(student);
         }
 
-        // =======================
+        // =========================
         // DELETE (POST)
-        // =======================
+        // =========================
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
